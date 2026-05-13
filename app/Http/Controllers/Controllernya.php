@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use Illuminate\Support\Facades\Http;
 
 class Controllernya extends Controller
@@ -19,7 +20,7 @@ class Controllernya extends Controller
     }
 
         try {
-            // GEO API
+
             $geo = Http::get(
                 'https://api.openweathermap.org/geo/1.0/direct',
                 [
@@ -31,14 +32,20 @@ class Controllernya extends Controller
             if (empty($geo)) {
                 return back()->with('error', 'Kota tidak ditemukan di Indonesia');
             }
+
             $lokasi = collect($geo)
                 ->firstWhere('country', 'ID');
 
             if (!$lokasi) {
                 return back()->with('error', 'Kota tidak ditemukan di Indonesia');
             }
-            
-            // WEATHER API
+
+            /*
+            |-----------------------------------------
+            | WEATHER API
+            |-----------------------------------------
+            */
+
             $response = Http::get(
                 'https://api.openweathermap.org/data/2.5/weather',
                 [
@@ -56,7 +63,12 @@ class Controllernya extends Controller
 
             $data = $response->json();
 
-            // Translate Weather
+            /*
+            |-----------------------------------------
+            | TRANSLATE WEATHER
+            |-----------------------------------------
+            */
+
             $translate = [
                 'clear sky' => 'Cerah',
                 'few clouds' => 'Sebagian cerah',
@@ -73,7 +85,6 @@ class Controllernya extends Controller
                 'haze' => 'Kabut tipis',
             ];
 
-            // Icon Weather
             $iconMap = [
                 'clear sky' => 'clear-day',
                 'few clouds' => 'partly-cloudy-day',
@@ -91,7 +102,6 @@ class Controllernya extends Controller
 
             $kondisiApi = strtolower($data['weather'][0]['description']);
 
-            // Menyimpan weather data ke array
             $cuaca = [
                 'kota' => $data['name'],
                 'suhu' => round($data['main']['temp']),
@@ -111,7 +121,6 @@ class Controllernya extends Controller
             return back()->with('error', 'Terjadi kesalahan saat mengambil data cuaca');
         }
 
-        // Validasi zona waktu indo
         $timezoneOffset = $data['timezone'] ?? 25200;
 
         $zonaWaktu = match ($timezoneOffset) {
